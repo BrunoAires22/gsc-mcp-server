@@ -1,0 +1,80 @@
+# =============================================================================
+# DevSecOps Security: Environment Variables & Secrets (Zero Leaks)
+# =============================================================================
+.env
+.env.local
+.env.*.local
+.env.*
+*.env
+!.env.example
+
+# Credentials, tokens, and secret key files
+*credential*.json
+*secret*.json
+*token*.json
+service_account*.json
+service-account*.json
+gcp-key*.json
+client_secret*.json
+mcp_oauth_tokens.json
+*.pem
+*.key
+*.p12
+*.crt
+
+# Whitelist explicit non-sensitive JSON configs
+!package.json
+!package-lock.json
+!tsconfig.json
+!mcp_config.json
+
+# =============================================================================
+# Dependencies & Build Output
+# =============================================================================
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Python & VM caches (if applicable)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+
+# =============================================================================
+# Local Google Cloud SDK Installation Artifacts (Do not commit to repo)
+# =============================================================================
+google-cloud-sdk/
+cloud_env.bat
+install_mode
+uninstaller.exe
+*.ico
+
+# =============================================================================
+# Operating System & IDE Files
+# =============================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Logs
+*.log
+logs/
+
+# IDE configurations
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo

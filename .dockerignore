@@ -1,0 +1,32 @@
+# Git
+.git
+.gitignore
+
+# Dependencies and Build Artifacts
+node_modules
+npm-debug.log
+dist
+build
+
+# Local Google Cloud SDK Installation Artifacts
+google-cloud-sdk
+cloud_env.bat
+install_mode
+uninstaller.exe
+*.ico
+
+# Environment variables & Secret files
+.env
+.env.*
+*.json.secret
+*credential*.json
+*token*.json
+service_account*.json
+gcp-key*.json
+client_secret*.json
+
+# Documentation and project guidelines
+*.md
+LICENSE
+.vscode
+.idea

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "gsc-cloud-run": {
+      "url": "https://your-service-xyz.a.run.app/sse?apiKey=YOUR_MCP_API_KEY"
+    }
+  }
+}
