@@ -37,10 +37,38 @@ O servidor disponibiliza 3 ferramentas oficiais do MCP para o seu assistente de 
 | Ferramenta | Descrição | Parâmetros Principais |
 | :--- | :--- | :--- |
 | `gsc_list_sites` | Lista todas as propriedades verificadas que o usuário tem acesso no Search Console. | *(Nenhum)* |
-| `gsc_query_analytics` | Consulta métricas detalhadas de tráfego orgânico (cliques, impressões, CTR e posição média). Permite quebrar por dimensões (`query`, `page`, `country`, `device`, `date`, `searchAppearance`) e filtrar termos. | `siteUrl`, `startDate`, `endDate`, `dimensions`, `filters`, `rowLimit`, `searchType` |
+| `gsc_query_analytics` | Consulta cliques, impressões, CTR e, quando disponível, posição média. Use `scope: generativeAi` para isolar a IA generativa. | `siteUrl`, `startDate`, `endDate`, `dimensions`, `filters`, `rowLimit`, `startRow`, `searchType`, `scope` |
 | `gsc_inspect_url` | Inspeciona em tempo real o status de rastreamento, canônica e indexação de uma URL específica na propriedade. | `siteUrl`, `inspectionUrl`, `languageCode` |
 
 ---
+
+### Desempenho de IA generativa no Google Search Console
+
+Use `scope: generativeAi` para consultar **cliques, impressões e CTR** de recursos de IA do Google. Com `searchType: web`, o recorte inclui AI Overviews e AI Mode. A posição média não é retornada nesse modo.
+
+- `scope` é opcional. Omitir o campo ou usar `overall` mantém o total normal do Search Console, que **já inclui** IA. Não some os dois recortes.
+- O recorte de IA aceita `web`, `webMultimodal` e `discover`. Se `searchType` for omitido com `generativeAi`, o servidor usa `web`.
+- Use `date`, `page`, `country` ou `device`; o recorte não traz termos de busca. A disponibilidade de dados começa em **18/05/2026**.
+- Esta consulta mede a IA do Google no tipo de busca escolhido, não visitas de assistentes externos no GA4.
+
+Exemplo de argumentos de `gsc_query_analytics` para o Brasil:
+
+```json
+{
+  "siteUrl": "sc-domain:example.com",
+  "startDate": "2026-11-01",
+  "endDate": "2026-11-30",
+  "searchType": "web",
+  "scope": "generativeAi",
+  "dimensions": ["date", "page"],
+  "filters": [
+    { "dimension": "country", "operator": "equals", "expression": "BRA" }
+  ],
+  "rowLimit": 1000
+}
+```
+
+Substitua a propriedade do exemplo por uma propriedade verificada à qual a conta autenticada tenha acesso. A [referência oficial da API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) descreve os recortes e os campos de resposta.
 
 ## 🏗 Arquitetura e Segurança DevSecOps
 

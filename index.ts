@@ -132,7 +132,12 @@ function createMcpServer() {
               },
               searchType: {
                 type: "string",
-                description: "Search type (web, image, video, news, discover, googleNews)"
+                description: "Search type (web, webMultimodal, image, video, news, discover, googleNews)"
+              },
+              scope: {
+                type: "string",
+                enum: ["overall", "generativeAi"],
+                description: "Optional performance scope. overall (default) includes AI. generativeAi returns AI-only clicks, impressions, and CTR, without position; use web, webMultimodal, or discover, with data from 2026-05-18."
               },
               filters: {
                 type: "array",
@@ -206,7 +211,7 @@ function createMcpServer() {
         }
 
         case "gsc_query_analytics": {
-          const { siteUrl, startDate, endDate, dimensions, rowLimit, startRow, searchType, filters } = args as any;
+          const { siteUrl, startDate, endDate, dimensions, rowLimit, startRow, searchType, scope, filters } = args as any;
           console.log(`Tool execution: gsc_query_analytics for ${siteUrl}`);
 
           if (!siteUrl || !startDate || !endDate) {
@@ -221,6 +226,23 @@ function createMcpServer() {
             };
           }
 
+          const scopeError =
+            scope !== undefined && scope !== "overall" && scope !== "generativeAi"
+              ? "scope must be overall or generativeAi."
+              : scope === "generativeAi"
+                ? !["web", "webMultimodal", "discover"].includes(searchType ?? "web")
+                  ? "generativeAi requires searchType web, webMultimodal, or discover."
+                  : [...(dimensions ?? []), ...(filters ?? []).map((f: any) => f.dimension)]
+                    .some((dimension) => !["date", "page", "country", "device"].includes(dimension))
+                    ? "generativeAi supports only date, page, country, and device dimensions."
+                    : startDate < "2026-05-18"
+                      ? "generativeAi data is available starting 2026-05-18."
+                      : null
+                : null;
+          if (scopeError) {
+            return { content: [{ type: "text", text: `Error: ${scopeError}` }], isError: true };
+          }
+
           const requestBody: any = {
             startDate,
             endDate
@@ -229,7 +251,8 @@ function createMcpServer() {
           if (dimensions) requestBody.dimensions = dimensions;
           if (rowLimit) requestBody.rowLimit = rowLimit;
           if (startRow) requestBody.startRow = startRow;
-          if (searchType) requestBody.type = searchType;
+          if (searchType || scope === "generativeAi") requestBody.type = searchType ?? "web";
+          if (scope !== undefined) requestBody.scope = scope;
 
           if (filters && filters.length > 0) {
             requestBody.dimensionFilterGroups = [
